@@ -43,8 +43,25 @@
         </div>
         <canvas id="displayCanvas" ></canvas>
         <div id="controlBox">
-            <input id="gainer" min="0" max="2" type="range" value="1" step="0.01" />
-            <input id="panner" min="-1" max="1" type="range" value="0" step="0.01" />
+            <div>
+                <span>
+                    0
+                </span>
+                <input title="Volume" id="gainer" min="0" max="2" type="range" value="1" step="0.01" />
+                <span>
+                    100
+                </span>
+            </div>
+            <div>
+                <span>
+                    L
+                </span>
+                <input id="panner" title="Panner" min="-1" max="1" type="range" value="0" step="0.01" />
+                <span>
+                    R
+                </span>
+
+            </div>
         </div>
     </div>
 

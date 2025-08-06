@@ -10,28 +10,44 @@ body{
     display: flex;
     justify-content: center;
     align-items: center;
-    background: rgb(47, 47, 47);
+    background: rgb(255, 255, 255);
 }
 
 #wrapperDiv{
     display: grid;
     grid-template-rows: 0.5fr 300px 1fr;
-    background: rgb(17, 17, 17);
+    /* background: rgb(17, 17, 17); */
     padding: 0.5em;
-    gap: 0.5em;
-    box-shadow: 2px 2px 2px 1px rgb(0 0 0 / 20%);
+    gap: 1em;
+    /* box-shadow: 2px 2px 2px 1px rgb(0 0 0 / 20%); */
 }
 
 #displayCanvas{
-    background-color: antiquewhite;
+    /* background-color: rgb(245, 255, 254); */
     width: 300px;
     height: 300px;
-    margin:0.5em;
+    border-bottom: 0.2em black solid;
+    padding: 0.2em 0.2em;
+}
+
+#controlBox {
+    border: 0.2em solid black;
+    padding: 1em;
+    border-radius: 1em;
+}
+
+#controlBox div {
+    display: grid;
+    grid-template-columns: 0.5em 1fr 0.5em;
+    padding: 0.6em 1.5em;
+}
+
+#controlBox span{
+    align-self: center;
 }
 
 #controlBox input{
     width: 100%;
-    padding: 1em 0;
 }
 
 #uploadDiv #uploader{
@@ -41,11 +57,28 @@ body{
 #uploadDiv{
     padding: 1em;
     display: flex;
-    background: rgb(128, 128, 128);
+    background: rgb(0, 0, 0);
+    border-radius: 1em;
 }
 
 #uploadDiv label{
     width: 100%;
     flex: 1;
     color:white
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 15rem;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+   -webkit-appearance: none; 
+   appearance: none;
+   background-color: #000000;
+   height: 1rem;
+   width: 0.5rem;    
 }

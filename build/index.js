@@ -45,12 +45,11 @@ const processSongFile = (song) => __awaiter(void 0, void 0, void 0, function* ()
     const aCtx = new AudioContext();
     const aBuff = yield aCtx.decodeAudioData(uArr);
     const analyzer = aCtx.createAnalyser();
-    analyzer.fftSize = 1024;
+    analyzer.fftSize = 128;
     analyzer.maxDecibels = -25;
     analyzer.minDecibels = -60;
     analyzer.smoothingTimeConstant = 0.5;
     const bufferLength = analyzer.frequencyBinCount;
-    wasmMem.exports.allo_sound_mem(bufferLength);
     const gainer = aCtx.createGain();
     const panner = aCtx.createStereoPanner();
     panner.pan.value = 0;
@@ -74,25 +73,20 @@ const processSongFile = (song) => __awaiter(void 0, void 0, void 0, function* ()
         .connect(aCtx.destination);
     aSource.start();
     let isEnded = false;
+    const ptr = 1024;
     const currMemLength = wasmMem.mem.byteLength;
-    console.log(currMemLength, (1024 + bufferLength) * 4);
-    const memRequired = Math.max(0, (1024 + bufferLength) * 4 - currMemLength);
-    const pageRequired = Math.ceil(memRequired / 65536);
-    if (pageRequired >= 0) {
-        wasmMem.memory.grow(pageRequired);
-        console.log(`${pageRequired} page grown.`);
+    console.log(currMemLength, (ptr + bufferLength) * 4);
+    const memRequired = Math.max(0, 4 * bufferLength - currMemLength);
+    const pageRequired = Math.ceil((ptr + memRequired) / 65536);
+    if (pageRequired > 0) {
+        try {
+            wasmMem.memory.grow(pageRequired);
+            console.log("Memory grown successfully, pages: ", pageRequired);
+        }
+        catch (e) {
+            console.log("Failed to grow memory:", e);
+        }
     }
-    const memSongArr = wasmMem.loadF32Array(1024, bufferLength);
-    analyzer.getFloatTimeDomainData(memSongArr);
-    const visualize = () => {
-        if (isEnded)
-            return;
-        analyzer.getFloatTimeDomainData(memSongArr);
-        wasmMem.exports.set_sound_mem(1024, bufferLength);
-        console.log(wasmMem.exports.check_sound_mem());
-        requestAnimationFrame(visualize);
-    };
-    visualize();
     aSource.onended = () => {
         isEnded = true;
         is_playing = false;
@@ -100,4 +94,16 @@ const processSongFile = (song) => __awaiter(void 0, void 0, void 0, function* ()
         gainer_ele === null || gainer_ele === void 0 ? void 0 : gainer_ele.removeEventListener("input", gainerHandler, false);
         wasmMem.exports.clean_sound_mem();
     };
+    const visualize = () => {
+        if (isEnded)
+            return;
+        const memSongArr = wasmMem.loadF32Array(ptr, bufferLength);
+        analyzer.getFloatFrequencyData(memSongArr);
+        if (memSongArr[0] !== -Infinity) {
+            wasmMem.exports.set_sound_mem(ptr, bufferLength);
+        }
+        console.log(memSongArr);
+        requestAnimationFrame(visualize);
+    };
+    visualize();
 });
